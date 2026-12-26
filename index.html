@@ -16,10 +16,11 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 </style></head><body>
 <div id="splash" hidden></div>
 <header><button id="back">⬅</button><img src="icon-192.png" alt=""><h1>Sadam's Study Materials</h1><button id="set">⚙️</button></header><main id="m"></main>
+<script src="pdf.min.js"></script>
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በምንም ዓይነት የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለግኩ፣ በምትችሉት መጠን ሁሉ በአማርኛ ቋንቋ እንድታብራሩልኝ እጠይቃለሁ።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in developing different types of applications like these. Therefore, whenever I need help with any aspect of application development or programming, I would appreciate it if you could explain everything to me in Amharic as much as possible.";
-const VER=2,$=s=>document.querySelector(s),m=$('#m');
+const VER=3,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -48,8 +49,20 @@ const tx=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=
 async function cat(n){page(`<h2>${C[n]} ${n}</h2>`);const here=stack.at(-1);btn('📝 '+T[6],()=>go(()=>quiz(n)),'p');
 const all=await tx('readonly',s=>s.getAll());if(stack.at(-1)!==here)return;const mine=all.filter(f=>f.cat==n);
 if(!mine.length)m.insertAdjacentHTML('beforeend','<div class="card">No materials yet. Add them with the upload button on the dashboard.</div>');
-mine.forEach(f=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<a download="${esc(f.name)}">📄 ${esc(f.name)}</a><button>🗑️ Delete</button>`;d.querySelector('a').href=URL.createObjectURL(f.blob);
-d.querySelector('button').onclick=async()=>{if(confirm('Delete this file?')){await tx('readwrite',s=>s.delete(f.id));cat(n)}};m.append(d)})}
+mine.forEach(f=>{const d=document.createElement('div');d.className='card';d.innerHTML=`📄 ${esc(f.name)}<button class="p">📖 Read</button><button>🗑️ Delete</button>`;const[r,x]=d.querySelectorAll('button');r.onclick=()=>go(()=>view(f));
+x.onclick=async()=>{if(confirm('Delete this file?')){await tx('readwrite',s=>s.delete(f.id));cat(n)}};m.append(d)})}
+async function view(f){page(`<h2>${esc(f.name)}</h2>`);const name=f.name.toLowerCase(),url=URL.createObjectURL(f.blob),add=h=>m.insertAdjacentHTML('beforeend',h),w='style="width:100%"';
+if(/\.(png|jpe?g|gif|webp)$/.test(name))return add(`<img ${w} src="${url}">`);
+if(/\.(mp3|m4a|ogg|wav|aac|opus)$/.test(name))return add(`<audio ${w} controls src="${url}"></audio>`);
+if(/\.(mp4|webm|3gp)$/.test(name))return add(`<video ${w} controls src="${url}"></video>`);
+if(name.endsWith('.txt')){const t=await f.blob.text();return add(`<div class="card">${esc(t)}</div>`)}
+if(!name.endsWith('.pdf'))return add(`<div class="card">This file type can't be read here. Save it as PDF and upload again.<br><a download="${esc(f.name)}" href="${url}">Download</a></div>`);
+let zoom=1;const box=document.createElement('div');box.style.overflowX='auto';
+try{pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';const pdf=await pdfjsLib.getDocument(url).promise;if(!$('#m h2'))return;
+const show=async c=>{const p=await pdf.getPage(+c.dataset.p),v=p.getViewport({scale:1}),v2=p.getViewport({scale:m.clientWidth*zoom*Math.min(devicePixelRatio,2)/v.width});c.width=v2.width;c.height=v2.height;c.style.height='auto';p.render({canvasContext:c.getContext('2d'),viewport:v2})};
+const draw=()=>{box.innerHTML='';const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){o.unobserve(e.target);show(e.target)}}),{rootMargin:'600px'});
+for(let i=1;i<=pdf.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.width=600;c.height=850;c.style.cssText=`display:block;margin:8px 0;background:#fff;width:${zoom*100}%`;box.append(c);o.observe(c)}};
+btn('🔍 Zoom in',()=>{zoom=Math.min(3,zoom+.5);draw()});btn('🔎 Zoom out',()=>{zoom=Math.max(1,zoom-.5);draw()});m.append(box);draw()}catch(e){add('<div class="card">Could not open this PDF.</div>')}}
 function upload(){page(`<h2>⬆️ ${T[2]}</h2><select id="g"><option value="i">🕌 ${T[0]}</option><option value="n">🔬 ${T[1]}: ${T[7]}</option><option value="s">🌍 ${T[1]}: ${T[8]}</option></select><select id="c"></select><input id="f" type="file" multiple>`);
 const fill=()=>$('#c').innerHTML=G[$('#g').value].map(n=>`<option>${n}</option>`).join('');$('#g').onchange=fill;fill();
 btn('Save materials',async()=>{const fs=[...$('#f').files],c=$('#c').value;if(!fs.length)return alert('Choose a file first.');
