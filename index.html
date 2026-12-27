@@ -68,7 +68,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=23,$=s=>document.querySelector(s),m=$('#m');
+const VER=24,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -80,8 +80,9 @@ const C={"Quran":"📖","Kitabs":"📚","Computer Science":"💻","Pharmacy":"�
 const G={i:["Quran","Kitabs"],n:["Computer Science","Pharmacy","HO","DVM","Agroeconomics","AB","Midwifery","Nursing"],s:["Economics","Marketing","Law","PADM","Banking","Management"]};
 function apply(){T=L[S.lang];const r=document.documentElement;r.dir=S.lang=='ar'?'rtl':'ltr';r.lang=S.lang;
 r.style.setProperty('--a',S.color);r.style.setProperty('--fs',S.fs+'px');r.style.setProperty('--bg',S.dark?'#101614':'#f3f7f5');r.style.setProperty('--c',S.dark?'#1d2925':'#fff');r.style.setProperty('--t',S.dark?'#eef5f2':'#14241f')}
-function go(f){stack.push(f);f()}
-$('#back').onclick=()=>{if(stack.length>1){stack.pop();stack.at(-1)()}};
+function go(f){if(stack.length)history.pushState(stack.length,'');stack.push(f);f()}
+addEventListener('popstate',()=>{const a=document.querySelector('#ask');if(a)a.hidden=true;if(stack.length>1){stack.pop();stack.at(-1)()}});
+$('#back').onclick=()=>{if(stack.length>1)history.back()};
 $('#set').onclick=()=>go(settings);
 function page(h){const a=$('#ask');if(a)a.hidden=true;m.innerHTML=h;scrollTo(0,0)}
 function btn(label,fn,cls=''){const b=document.createElement('button');b.innerHTML=label;b.className=cls;b.onclick=fn;m.append(b);return b}
