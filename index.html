@@ -41,6 +41,10 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.pc{display:flex;flex-direction:column;min-width:0;background:var(--c);border:2px solid var(--g);border-radius:18px;padding:8px;box-shadow:0 8px 18px #0003}
 .cv{aspect-ratio:3/4;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:3.6em;background:linear-gradient(150deg,#0f7a59,#1d3f72)}.cv img{width:100%;height:100%;object-fit:cover;object-position:top;background:#fff}
 .nm{font-weight:bold;font-size:.85em;text-align:center;margin:8px 2px;line-height:1.35;height:2.7em;overflow:hidden;overflow-wrap:anywhere}.pc button{margin-top:auto;border-radius:30px;padding:8px}
+.pg{position:relative;margin:12px 0;scroll-margin-top:90px;border:2px solid transparent}.pg.on{border-color:var(--g);box-shadow:0 0 18px #d9a62eaa}
+.rb{position:absolute;top:0;right:10px;width:auto;margin:0;padding:8px 12px 16px;border:0;border-radius:0;color:#fff;font-weight:bold;background:#1d3f72e6;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}.pg.on .rb{background:linear-gradient(#f7d774,#b8860b);color:#221700}
+.bm{position:sticky;bottom:10px;z-index:5}.bm .fab{border-radius:30px;border:2px solid var(--g);background:linear-gradient(135deg,var(--a),#1d3f72);color:#fff;font-weight:bold;box-shadow:0 8px 20px #0006}
+.bm .list{max-height:45vh;overflow:auto;background:var(--c);border:2px solid var(--g);border-radius:18px;padding:10px;box-shadow:0 8px 24px #0006}.bm .list div{display:flex;gap:8px}.bm .list [data-x]{width:56px}
 </style></head><body>
 <div id="splash" hidden></div>
 <header><button id="back">⬅</button><img src="icon-192.png" alt=""><h1>Sadam's Study Materials</h1><button id="set">⚙️</button></header><main id="m"></main>
@@ -48,7 +52,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=15,$=s=>document.querySelector(s),m=$('#m');
+const VER=16,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -110,12 +114,19 @@ if(/\.(mp3|m4a|ogg|wav|aac|opus)$/.test(name))return add(`<audio ${w} controls s
 if(/\.(mp4|webm|3gp)$/.test(name))return add(`<video ${w} controls src="${url}"></video>`);
 if(name.endsWith('.txt')){const t=await f.blob.text();return add(`<div class="card">${esc(t)}</div>`)}
 if(!name.endsWith('.pdf'))return add(`<div class="card">This file type can't be read here. Save it as PDF and upload again.<br><a download="${esc(f.name)}" href="${url}">Download</a></div>`);
-let zoom=1;const box=document.createElement('div');box.style.overflowX='auto';
+let zoom=1;const key='bm/'+f.name+'|'+f.blob.size,marks=()=>get(key,[]),panel=document.createElement('div');panel.className='bm';
+const jump=i=>{const g=()=>$('#pg'+i)&&$('#pg'+i).scrollIntoView();g();setTimeout(g,600)};
+const toggle=i=>{const a=marks();put(key,a.includes(i)?a.filter(x=>x!=i):[...a,i].sort((x,y)=>x-y));paint()};
+let open_=false;const paint=()=>{const a=marks();panel.innerHTML=`<div class="list" ${open_?'':'hidden'}>${a.length?a.map(i=>`<div><button data-j="${i}">📑 Page ${i}</button><button data-x="${i}">✖</button></div>`).join(''):'<p>Tap 🔖 on a page to save it.</p>'}</div><button class="fab">🔖 My bookmarks (${a.length})</button>`;
+panel.querySelector('.fab').onclick=()=>{open_=!open_;paint()};panel.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{open_=false;paint();jump(+b.dataset.j)});panel.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>toggle(+b.dataset.x));
+box.querySelectorAll('.pg').forEach(w=>{const on=a.includes(+w.dataset.n);w.classList.toggle('on',on);w.querySelector('.rb').innerHTML=(on?'✅ ':'🔖 ')+w.dataset.n})};
+const box=document.createElement('div');box.style.overflowX='auto';
 try{pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';const pdf=await pdfjsLib.getDocument(url).promise;if(!$('#m h2'))return;
 const show=async c=>{const p=await pdf.getPage(+c.dataset.p),v=p.getViewport({scale:1}),v2=p.getViewport({scale:m.clientWidth*zoom*Math.min(devicePixelRatio,2)/v.width});c.width=v2.width;c.height=v2.height;c.style.height='auto';p.render({canvasContext:c.getContext('2d'),viewport:v2})};
 const draw=()=>{box.innerHTML='';const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){o.unobserve(e.target);show(e.target)}}),{rootMargin:'600px'});
-for(let i=1;i<=pdf.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.width=600;c.height=850;c.style.cssText=`display:block;margin:8px 0;background:#fff;width:${zoom*100}%`;box.append(c);o.observe(c)}};
-btn('🔍 Zoom in',()=>{zoom=Math.min(3,zoom+.5);draw()});btn('🔎 Zoom out',()=>{zoom=Math.max(1,zoom-.5);draw()});m.append(box);draw()}catch(e){add('<div class="card">Could not open this PDF.</div>')}}
+for(let i=1;i<=pdf.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.width=600;c.height=850;c.style.cssText=`display:block;margin:8px 0;background:#fff;width:${zoom*100}%`;const w=document.createElement('div');w.className='pg';w.id='pg'+i;w.dataset.n=i;w.style.width=zoom*100+'%';c.style.width='100%';c.style.margin='0';
+const rb=document.createElement('button');rb.className='rb';rb.onclick=()=>toggle(i);w.append(c,rb);box.append(w);o.observe(c)}paint()};
+btn('🔍 Zoom in',()=>{zoom=Math.min(3,zoom+.5);draw()});btn('🔎 Zoom out',()=>{zoom=Math.max(1,zoom-.5);draw()});m.append(box,panel);draw()}catch(e){add('<div class="card">Could not open this PDF.</div>')}}
 function upload(){page(`<h2>⬆️ ${T[2]}</h2><select id="g"><option value="i">🕌 ${T[0]}</option><option value="n">🔬 ${T[1]}: ${T[7]}</option><option value="s">🌍 ${T[1]}: ${T[8]}</option></select><select id="c"></select><input id="f" type="file" multiple>`);
 const fill=()=>$('#c').innerHTML=G[$('#g').value].map(n=>`<option>${n}</option>`).join('');$('#g').onchange=fill;fill();
 btn('Save materials',async()=>{const fs=[...$('#f').files],c=$('#c').value;if(!fs.length)return alert('Choose a file first.');
