@@ -38,6 +38,9 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 .big2 i{display:grid;place-items:center;width:84px;height:84px;margin:auto;font-style:normal;font-size:2.8em;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--g),0 0 24px #f7d774}
 .big2 h3{font:bold 1.6em Georgia,serif;color:#ffe08a;margin:14px 0 4px}.big2 p{margin:0 0 8px}.big2 small{display:block;background:#ffffff22;border-radius:12px;padding:7px;margin:6px 0;font-size:.85em}
 .big2 em{display:inline-block;margin-top:8px;padding:6px 18px;border-radius:30px;background:var(--g);color:#1d1403;font-style:normal;font-weight:bold}.big2:active{transform:scale(.97)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.pc{display:flex;flex-direction:column;min-width:0;background:var(--c);border:2px solid var(--g);border-radius:18px;padding:8px;box-shadow:0 8px 18px #0003}
+.cv{aspect-ratio:3/4;border-radius:12px;overflow:hidden;display:grid;place-items:center;font-size:3.6em;background:linear-gradient(150deg,#0f7a59,#1d3f72)}.cv img{width:100%;height:100%;object-fit:cover;object-position:top;background:#fff}
+.nm{font-weight:bold;font-size:.85em;text-align:center;margin:8px 2px;line-height:1.35;height:2.7em;overflow:hidden;overflow-wrap:anywhere}.pc button{margin-top:auto;border-radius:30px;padding:8px}
 </style></head><body>
 <div id="splash" hidden></div>
 <header><button id="back">⬅</button><img src="icon-192.png" alt=""><h1>Sadam's Study Materials</h1><button id="set">⚙️</button></header><main id="m"></main>
@@ -45,7 +48,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=14,$=s=>document.querySelector(s),m=$('#m');
+const VER=15,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -87,10 +90,20 @@ const store=await caches.open('files');if(stack.at(-1)!==here)return;
 const dirs=['materials/'+n.toLowerCase()];if(n.endsWith('/arabic'))dirs.push('materials/'+n.split('/')[0].toLowerCase());
 const mine=list.filter(p=>dirs.includes(p.slice(0,p.lastIndexOf('/')).toLowerCase())&&!p.endsWith('/readme.txt')&&!p.endsWith('/quiz.txt'));
 if(!mine.length)m.insertAdjacentHTML('beforeend','<div class="card">No materials yet. Connect to the internet and open this page again.</div>');
-for(const p of mine){const name=p.split('/').pop(),url=p.split('/').map(encodeURIComponent).join('/'),d=document.createElement('div');d.className='card';d.innerHTML=`📄 ${esc(name)}<button class="p"></button>`;const k=d.querySelector('button');
+const grid=document.createElement('div');grid.className='pgrid';m.append(grid);let chain=Promise.resolve();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);chain=chain.then(()=>e.target.isConnected&&thumb(e.target,store))}}),{rootMargin:'300px'});
+for(const p of mine){const name=p.split('/').pop(),url=p.split('/').map(encodeURIComponent).join('/'),ext=name.split('.').pop().toLowerCase(),d=document.createElement('div');d.className='pc';
+d.innerHTML=`<div class="cv" data-u="${url}"><span>${{pdf:'📕',mp3:'🎧',m4a:'🎧',mp4:'🎬',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',txt:'📝'}[ext]||'📄'}</span></div><div class="nm" dir="auto">${esc(name.replace(/\.[^.]+$/,''))}</div><button class="p"></button>`;
+const k=d.querySelector('button'),cv=d.querySelector('.cv');cv.onclick=()=>k.click();
 const show=async()=>{const hit=await store.match(url);k.textContent=hit?'📖 Read':'⬇️ Download';
-k.onclick=hit?async()=>{const blob=await(await store.match(url)).blob();go(()=>view({name,blob}))}:async()=>{k.textContent='⏳ Downloading...';k.onclick=null;try{const r=await fetch(url);if(!r.ok)throw 0;await store.put(url,r)}catch(e){alert('Download failed. Check the internet and try again.')}show()}};
-await show();if(stack.at(-1)!==here)return;m.append(d)}}
+k.onclick=hit?async()=>{const blob=await(await store.match(url)).blob();go(()=>view({name,blob}))}:async()=>{k.textContent='⏳ ...';k.onclick=null;try{const r=await fetch(url);if(!r.ok)throw 0;await store.put(url,r)}catch(e){alert('Download failed. Check the internet and try again.')}show()}};
+await show();if(stack.at(-1)!==here)return;grid.append(d);if(ext=='pdf')io.observe(cv)}}
+async function thumb(el,store){const url=el.dataset.u,key='thumb/'+url;try{const saved=await store.match(key);let src=saved&&await saved.text();
+if(!src){const full=await store.match(url);pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
+const task=pdfjsLib.getDocument({url:full?URL.createObjectURL(await full.blob()):url,disableAutoFetch:true,disableStream:true});
+const page1=await(await task.promise).getPage(1),v=page1.getViewport({scale:300/page1.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+await page1.render({canvasContext:c.getContext('2d'),viewport:v}).promise;src=c.toDataURL('image/jpeg',.8);await store.put(key,new Response(src));task.destroy()}
+el.innerHTML=`<img alt="" src="${src}">`}catch(e){}}
 async function view(f){page(`<h2>${esc(f.name)}</h2>`);const name=f.name.toLowerCase(),url=URL.createObjectURL(f.blob),add=h=>m.insertAdjacentHTML('beforeend',h),w='style="width:100%"';
 if(/\.(png|jpe?g|gif|webp)$/.test(name))return add(`<img ${w} src="${url}">`);
 if(/\.(mp3|m4a|ogg|wav|aac|opus)$/.test(name))return add(`<audio ${w} controls src="${url}"></audio>`);
