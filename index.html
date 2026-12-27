@@ -31,6 +31,8 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 .chip{display:inline-block;margin:12px;padding:8px 18px;border:1px solid #e8b93c;border-radius:30px;background:#ffffff1a}
 .load{height:6px;width:60%;margin:18px auto 0;border-radius:6px;background:#fff3;overflow:hidden}.load i{display:block;height:100%;background:#ffd45c;animation:fill 3.4s linear both}
 @keyframes fill{from{width:0}to{width:100%}}@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.95)}}
+.khead{text-align:center;color:#fff;padding:18px 10px;border:3px double var(--g);border-radius:120px 120px 20px 20px;background:radial-gradient(circle,#f7d77440 2px,transparent 3px) 0 0/22px 22px,linear-gradient(160deg,#0f7a59,#04352a);box-shadow:0 8px 20px #0004}
+.khead h2{color:#ffe08a}.khead p{margin:4px}.tile.kt{min-height:130px}.tile.arb{background:linear-gradient(135deg,#0f7a59,#04352a);border-radius:60px 20px 60px 20px}.tile.am{background:linear-gradient(135deg,#7a2e5c,#2c1640);border-radius:20px 60px 20px 60px}
 </style></head><body>
 <div id="splash" hidden></div>
 <header><button id="back">⬅</button><img src="icon-192.png" alt=""><h1>Sadam's Study Materials</h1><button id="set">⚙️</button></header><main id="m"></main>
@@ -38,7 +40,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=11,$=s=>document.querySelector(s),m=$('#m');
+const VER=12,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -68,10 +70,14 @@ function menu(title,list){page(`<h2>${title}</h2><div class="grid"></div>`);list
 const db=new Promise((ok,no)=>{const r=indexedDB.open('sadam',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{autoIncrement:true,keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no});
 const tx=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q.result);t.onabort=t.onerror=no})};
 const API='https://api.github.com/repos/987alisadam-star/sadam-study/git/trees/main?recursive=1';
-async function cat(n){page(`<h2>${C[n]} ${n}</h2>`);const here=stack.at(-1);btn('📝 '+T[6],()=>go(()=>quiz(n)),'p');
+const SUB={'Kitabs/arabic':['📗','الكتب العربية','Arabic Kitabs'],'Kitabs/amharic':['📘','እስላማዊ የአማርኛ መጽሐፍት','Islamic Amharic Books']};
+function kitabs(){page(`<div class="khead"><div>🌙 📚 🕌</div><h2 dir="rtl">مكتبة الكتب الإسلامية</h2><p>Kitabs Library • ኪታቦች</p></div>`);
+for(const[k,[icon,a,en]]of Object.entries(SUB))btn(`<i>${icon}</i><span dir="auto">${a}<small>${en}</small></span>`,()=>go(()=>cat(k)),'tile kt '+(k.endsWith('amharic')?'am':'arb'))}
+async function cat(n){if(n=='Kitabs')return kitabs();const sub=SUB[n];page(sub?`<div class="khead"><div>${sub[0]}</div><h2>${sub[1]}</h2><p>${sub[2]}</p></div>`:`<h2>${C[n]} ${n}</h2>`);const here=stack.at(-1);btn('📝 '+T[6],()=>go(()=>quiz(n)),'p');
 let list=get('tree',[]);try{const r=await fetch(API,{cache:'no-cache'});if(r.ok){list=(await r.json()).tree.filter(x=>x.type=='blob'&&x.path.startsWith('materials/')).map(x=>x.path);put('tree',list)}}catch(e){}
 const store=await caches.open('files');if(stack.at(-1)!==here)return;
-const mine=list.filter(p=>p.toLowerCase().startsWith(('materials/'+n+'/').toLowerCase())&&!p.endsWith('/readme.txt')&&!p.endsWith('/quiz.txt'));
+const dirs=['materials/'+n.toLowerCase()];if(n=='Kitabs/arabic')dirs.push('materials/kitabs');
+const mine=list.filter(p=>dirs.includes(p.slice(0,p.lastIndexOf('/')).toLowerCase())&&!p.endsWith('/readme.txt')&&!p.endsWith('/quiz.txt'));
 if(!mine.length)m.insertAdjacentHTML('beforeend','<div class="card">No materials yet. Connect to the internet and open this page again.</div>');
 for(const p of mine){const name=p.split('/').pop(),url=p.split('/').map(encodeURIComponent).join('/'),d=document.createElement('div');d.className='card';d.innerHTML=`📄 ${esc(name)}<button class="p"></button>`;const k=d.querySelector('button');
 const show=async()=>{const hit=await store.match(url);k.textContent=hit?'📖 Read':'⬇️ Download';
