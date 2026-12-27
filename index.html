@@ -38,7 +38,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=10,$=s=>document.querySelector(s),m=$('#m');
+const VER=11,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -71,7 +71,7 @@ const API='https://api.github.com/repos/987alisadam-star/sadam-study/git/trees/m
 async function cat(n){page(`<h2>${C[n]} ${n}</h2>`);const here=stack.at(-1);btn('📝 '+T[6],()=>go(()=>quiz(n)),'p');
 let list=get('tree',[]);try{const r=await fetch(API,{cache:'no-cache'});if(r.ok){list=(await r.json()).tree.filter(x=>x.type=='blob'&&x.path.startsWith('materials/')).map(x=>x.path);put('tree',list)}}catch(e){}
 const store=await caches.open('files');if(stack.at(-1)!==here)return;
-const mine=list.filter(p=>p.startsWith('materials/'+n+'/')&&!p.endsWith('/readme.txt')&&!p.endsWith('/quiz.txt'));
+const mine=list.filter(p=>p.toLowerCase().startsWith(('materials/'+n+'/').toLowerCase())&&!p.endsWith('/readme.txt')&&!p.endsWith('/quiz.txt'));
 if(!mine.length)m.insertAdjacentHTML('beforeend','<div class="card">No materials yet. Connect to the internet and open this page again.</div>');
 for(const p of mine){const name=p.split('/').pop(),url=p.split('/').map(encodeURIComponent).join('/'),d=document.createElement('div');d.className='card';d.innerHTML=`📄 ${esc(name)}<button class="p"></button>`;const k=d.querySelector('button');
 const show=async()=>{const hit=await store.match(url);k.textContent=hit?'📖 Read':'⬇️ Download';
@@ -94,7 +94,7 @@ const fill=()=>$('#c').innerHTML=G[$('#g').value].map(n=>`<option>${n}</option>`
 btn('Save materials',async()=>{const fs=[...$('#f').files],c=$('#c').value;if(!fs.length)return alert('Choose a file first.');
 try{for(const x of fs)await tx('readwrite',s=>s.add({cat:c,name:x.name,blob:x}));alert('Saved in '+c);$('#f').value=''}catch(e){alert('Could not save. Check phone storage.')}},'p')}
 async function quiz(n){page(`<h2>📝 ${n}: ${T[6]}</h2>`);const here=stack.at(-1);let text=get('qz'+n,'');
-try{const r=await fetch('materials/'+encodeURIComponent(n)+'/quiz.txt',{cache:'no-cache'});if(r.ok){text=await r.text();put('qz'+n,text)}else if(r.status==404){text='';put('qz'+n,'')}}catch(e){}
+try{const r=await fetch((get('tree',[]).find(p=>p.toLowerCase()==('materials/'+n+'/quiz.txt').toLowerCase())||'materials/'+n+'/quiz.txt').split('/').map(encodeURIComponent).join('/'),{cache:'no-cache'});if(r.ok){text=await r.text();put('qz'+n,text)}else if(r.status==404){text='';put('qz'+n,'')}}catch(e){}
 if(stack.at(-1)!==here)return;const Q=text.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(q=>q.length>2&&q.every(x=>x));
 if(!Q.length)return m.insertAdjacentHTML('beforeend','<div class="card">No quiz yet.</div>');
 m.insertAdjacentHTML('beforeend',Q.map((q,i)=>`<div class="card">${i+1}. ${esc(q[0])}<select data-i="${i}"><option value="">Choose answer</option>${q.slice(1).map((o,j)=>[o,j]).sort((x,y)=>x[0].localeCompare(y[0])).map(([o,j])=>`<option value="${j}">${esc(o)}</option>`).join('')}</select></div>`).join(''));
