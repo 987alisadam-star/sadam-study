@@ -40,7 +40,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=12,$=s=>document.querySelector(s),m=$('#m');
+const VER=13,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -70,13 +70,14 @@ function menu(title,list){page(`<h2>${title}</h2><div class="grid"></div>`);list
 const db=new Promise((ok,no)=>{const r=indexedDB.open('sadam',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{autoIncrement:true,keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no});
 const tx=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q.result);t.onabort=t.onerror=no})};
 const API='https://api.github.com/repos/987alisadam-star/sadam-study/git/trees/main?recursive=1';
-const SUB={'Kitabs/arabic':['📗','الكتب العربية','Arabic Kitabs'],'Kitabs/amharic':['📘','እስላማዊ የአማርኛ መጽሐፍት','Islamic Amharic Books']};
-function kitabs(){page(`<div class="khead"><div>🌙 📚 🕌</div><h2 dir="rtl">مكتبة الكتب الإسلامية</h2><p>Kitabs Library • ኪታቦች</p></div>`);
-for(const[k,[icon,a,en]]of Object.entries(SUB))btn(`<i>${icon}</i><span dir="auto">${a}<small>${en}</small></span>`,()=>go(()=>cat(k)),'tile kt '+(k.endsWith('amharic')?'am':'arb'))}
-async function cat(n){if(n=='Kitabs')return kitabs();const sub=SUB[n];page(sub?`<div class="khead"><div>${sub[0]}</div><h2>${sub[1]}</h2><p>${sub[2]}</p></div>`:`<h2>${C[n]} ${n}</h2>`);const here=stack.at(-1);btn('📝 '+T[6],()=>go(()=>quiz(n)),'p');
+const HUB={Quran:['📖 ✨ 🕋','القرآن الكريم','Holy Quran • ቁርኣን'],Kitabs:['🌙 📚 🕌','مكتبة الكتب الإسلامية','Kitabs Library • ኪታቦች']};
+const SUB={'Quran/arabic':['📖','المحتوى القرآني بالعربية','Quran in Arabic Content'],'Quran/amharic':['🕋','ቁርዓናዊ ይዘቶች በአማርኛ','Quranic Content in Amharic'],'Kitabs/arabic':['📗','الكتب العربية','Arabic Kitabs'],'Kitabs/amharic':['📘','እስላማዊ የአማርኛ መጽሐፍት','Islamic Amharic Books']};
+function hub(h){const[top,title,sub]=HUB[h];page(`<div class="khead"><div>${top}</div><h2 dir="auto">${title}</h2><p>${sub}</p></div>`);
+for(const[k,[icon,a,en]]of Object.entries(SUB).filter(e=>e[0].startsWith(h+'/')))btn(`<i>${icon}</i><span dir="auto">${a}<small>${en}</small></span>`,()=>go(()=>cat(k)),'tile kt '+(k.endsWith('amharic')?'am':'arb'))}
+async function cat(n){if(HUB[n])return hub(n);const sub=SUB[n];page(sub?`<div class="khead"><div>${sub[0]}</div><h2>${sub[1]}</h2><p>${sub[2]}</p></div>`:`<h2>${C[n]} ${n}</h2>`);const here=stack.at(-1);btn('📝 '+T[6],()=>go(()=>quiz(n)),'p');
 let list=get('tree',[]);try{const r=await fetch(API,{cache:'no-cache'});if(r.ok){list=(await r.json()).tree.filter(x=>x.type=='blob'&&x.path.startsWith('materials/')).map(x=>x.path);put('tree',list)}}catch(e){}
 const store=await caches.open('files');if(stack.at(-1)!==here)return;
-const dirs=['materials/'+n.toLowerCase()];if(n=='Kitabs/arabic')dirs.push('materials/kitabs');
+const dirs=['materials/'+n.toLowerCase()];if(n.endsWith('/arabic'))dirs.push('materials/'+n.split('/')[0].toLowerCase());
 const mine=list.filter(p=>dirs.includes(p.slice(0,p.lastIndexOf('/')).toLowerCase())&&!p.endsWith('/readme.txt')&&!p.endsWith('/quiz.txt'));
 if(!mine.length)m.insertAdjacentHTML('beforeend','<div class="card">No materials yet. Connect to the internet and open this page again.</div>');
 for(const p of mine){const name=p.split('/').pop(),url=p.split('/').map(encodeURIComponent).join('/'),d=document.createElement('div');d.className='card';d.innerHTML=`📄 ${esc(name)}<button class="p"></button>`;const k=d.querySelector('button');
