@@ -45,6 +45,9 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 .rb{position:absolute;top:0;right:10px;width:auto;margin:0;padding:8px 12px 16px;border:0;border-radius:0;color:#fff;font-weight:bold;background:#1d3f72e6;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}.pg.on .rb{background:linear-gradient(#f7d774,#b8860b);color:#221700}
 .bm{position:sticky;bottom:10px;z-index:5}.bm .fab{border-radius:30px;border:2px solid var(--g);background:linear-gradient(135deg,var(--a),#1d3f72);color:#fff;font-weight:bold;box-shadow:0 8px 20px #0006}
 .bm .list{max-height:45vh;overflow:auto;background:var(--c);border:2px solid var(--g);border-radius:18px;padding:10px;box-shadow:0 8px 24px #0006}.bm .list div{display:flex;gap:8px}.bm .list [data-x]{width:56px}
+.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;z-index:1}.textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;transform-origin:0 0;cursor:text;user-select:text}.textLayer ::selection{background:#d9a62e66}.rb{z-index:2}
+#ask{position:fixed;left:8px;right:8px;bottom:8px;z-index:8;max-width:620px;max-height:75vh;overflow:auto;margin:auto;padding:14px;color:#fff;text-align:center;border:3px double var(--g);border-radius:28px 28px 18px 18px;background:radial-gradient(circle,#ffffff1f 2px,transparent 3px) 0 0/20px 20px,linear-gradient(150deg,#075e45,#1d2f66);box-shadow:0 -8px 30px #0008}
+#ask h3{margin:2px;color:#ffe08a}#ask .x{position:absolute;right:10px;top:8px;width:auto;padding:4px 10px;border-radius:30px}.ag{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ag button{margin:0;border-radius:30px;border:1px solid var(--g);font-weight:bold;padding:9px}
 </style></head><body>
 <div id="splash" hidden></div>
 <header><button id="back">⬅</button><img src="icon-192.png" alt=""><h1>Sadam's Study Materials</h1><button id="set">⚙️</button></header><main id="m"></main>
@@ -52,7 +55,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=16,$=s=>document.querySelector(s),m=$('#m');
+const VER=17,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -67,7 +70,7 @@ r.style.setProperty('--a',S.color);r.style.setProperty('--fs',S.fs+'px');r.style
 function go(f){stack.push(f);f()}
 $('#back').onclick=()=>{if(stack.length>1){stack.pop();stack.at(-1)()}};
 $('#set').onclick=()=>go(settings);
-function page(h){m.innerHTML=h;scrollTo(0,0)}
+function page(h){const a=$('#ask');if(a)a.hidden=true;m.innerHTML=h;scrollTo(0,0)}
 function btn(label,fn,cls=''){const b=document.createElement('button');b.innerHTML=label;b.className=cls;b.onclick=fn;m.append(b);return b}
 function splash(cls,html,then){const s=$('#splash');s.className=cls;s.innerHTML=html;s.hidden=false;setTimeout(()=>{s.hidden=true;then&&then()},3500)}
 function home(){page(`<div class="top"><div class="star">📚</div><h2>Sadam's Study Materials</h2><p>✨ Learn • Grow • Succeed ✨</p></div><div class="dash"></div><div class="foot"></div>`);
@@ -122,11 +125,13 @@ panel.querySelector('.fab').onclick=()=>{open_=!open_;paint()};panel.querySelect
 box.querySelectorAll('.pg').forEach(w=>{const on=a.includes(+w.dataset.n);w.classList.toggle('on',on);w.querySelector('.rb').innerHTML=(on?'✅ ':'🔖 ')+w.dataset.n})};
 const box=document.createElement('div');box.style.overflowX='auto';
 try{pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';const pdf=await pdfjsLib.getDocument(url).promise;if(!$('#m h2'))return;
-const show=async c=>{const p=await pdf.getPage(+c.dataset.p),v=p.getViewport({scale:1}),v2=p.getViewport({scale:m.clientWidth*zoom*Math.min(devicePixelRatio,2)/v.width});c.width=v2.width;c.height=v2.height;c.style.height='auto';p.render({canvasContext:c.getContext('2d'),viewport:v2})};
+const show=async c=>{const p=await pdf.getPage(+c.dataset.p),v=p.getViewport({scale:1}),v2=p.getViewport({scale:m.clientWidth*zoom*Math.min(devicePixelRatio,2)/v.width});c.width=v2.width;c.height=v2.height;c.style.height='auto';p.render({canvasContext:c.getContext('2d'),viewport:v2});
+const w=c.parentNode,tv=p.getViewport({scale:(w.clientWidth-4)/v.width}),tl=document.createElement('div');tl.className='textLayer';tl.dir='ltr';tl.style.setProperty('--scale-factor',tv.scale);w.append(tl);
+pdfjsLib.renderTextLayer({textContentSource:p.streamTextContent(),container:tl,viewport:tv,textDivs:[]})};
 const draw=()=>{box.innerHTML='';const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){o.unobserve(e.target);show(e.target)}}),{rootMargin:'600px'});
 for(let i=1;i<=pdf.numPages;i++){const c=document.createElement('canvas');c.dataset.p=i;c.width=600;c.height=850;c.style.cssText=`display:block;margin:8px 0;background:#fff;width:${zoom*100}%`;const w=document.createElement('div');w.className='pg';w.id='pg'+i;w.dataset.n=i;w.style.width=zoom*100+'%';c.style.width='100%';c.style.margin='0';
 const rb=document.createElement('button');rb.className='rb';rb.onclick=()=>toggle(i);w.append(c,rb);box.append(w);o.observe(c)}paint()};
-btn('🔍 Zoom in',()=>{zoom=Math.min(3,zoom+.5);draw()});btn('🔎 Zoom out',()=>{zoom=Math.max(1,zoom-.5);draw()});m.append(box,panel);draw()}catch(e){add('<div class="card">Could not open this PDF.</div>')}}
+btn('🔍 Zoom in',()=>{zoom=Math.min(3,zoom+.5);draw()});btn('🔎 Zoom out',()=>{zoom=Math.max(1,zoom-.5);draw()});btn('🔍 Ask AI / Search',()=>ask(''),'p');m.append(box,panel);draw()}catch(e){add('<div class="card">Could not open this PDF.</div>')}}
 function upload(){page(`<h2>⬆️ ${T[2]}</h2><select id="g"><option value="i">🕌 ${T[0]}</option><option value="n">🔬 ${T[1]}: ${T[7]}</option><option value="s">🌍 ${T[1]}: ${T[8]}</option></select><select id="c"></select><input id="f" type="file" multiple>`);
 const fill=()=>$('#c').innerHTML=G[$('#g').value].map(n=>`<option>${n}</option>`).join('');$('#g').onchange=fill;fill();
 btn('Save materials',async()=>{const fs=[...$('#f').files],c=$('#c').value;if(!fs.length)return alert('Choose a file first.');
@@ -147,6 +152,12 @@ const save=()=>{const c=$('#color').value;S={lang:$('#lang').value,color:c=='#f2
 $('#in').onclick=()=>{put('user',{name:$('#un').value,phone:$('#up').value});alert('Saved')};$('#out').onclick=()=>{localStorage.removeItem('user');settings()};
 $('#rate').onchange=e=>{if(e.target.value)open('https://t.me/ibnaliy987?text='+encodeURIComponent('My app rating: '+e.target.value+'/5'))};
 btn('🔄 Check for updates',async()=>{try{const v=await(await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();if(v.version>VER){for(const k of await caches.keys())if(k!='files')await caches.delete(k);location.reload()}else alert('You have the latest version.')}catch(e){alert('Connect to the internet and try again.')}})}
+const TOOLS=[['✨ ChatGPT','https://chatgpt.com/?q=',1],['💎 Gemini','https://gemini.google.com/app',0],['🟠 Claude','https://claude.ai/new?q=',1],['🧭 Perplexity','https://www.perplexity.ai/search?q=',1],['🔎 Google','https://www.google.com/search?q=',1],['📘 Wikipedia','https://en.wikipedia.org/w/index.php?search=',1],['▶️ YouTube','https://www.youtube.com/results?search_query=',1]];
+function ask(text){let a=$('#ask');if(!a){a=document.createElement('div');a.id='ask';document.body.append(a)}a.hidden=false;
+a.innerHTML=`<button class="x">✖</button><h3>🤖 Ask AI & Search</h3><textarea rows="3" dir="auto" placeholder="Select words in the book or type here">${esc(text)}</textarea><div class="ag">${TOOLS.map((t,i)=>`<button data-t="${i}">${t[0]}</button>`).join('')}<button data-t="c">📋 Copy</button></div><small>🌐 Needs internet. AI can be wrong: check with your book or teacher.</small>`;
+a.querySelector('.x').onclick=()=>a.hidden=true;a.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const q=a.querySelector('textarea').value.trim().slice(0,1500);if(!q)return alert('Select or type some words first.');
+navigator.clipboard&&navigator.clipboard.writeText(q).catch(()=>{});if(b.dataset.t=='c')return alert('Copied');const[,u,direct]=TOOLS[b.dataset.t];if(!direct)alert('Your words are copied. Paste them in the chat box.');open(direct?u+encodeURIComponent(q):u,'_blank')})}
+let selTimer;document.addEventListener('selectionchange',()=>{clearTimeout(selTimer);selTimer=setTimeout(()=>{const x=getSelection(),n=x.anchorNode,t=x.toString().trim();if(t&&n&&n.parentElement.closest('.textLayer'))ask(t)},700)});
 apply();go(home);splash('op',`<div class="in"><div class="ring"><img src="icon-512.png" alt=""></div><h2>Sadam's Study Materials</h2><p dir="ltr">እንኳን ወደ Sadam's Study Materials በሰላም መጡ!</p><p dir="ltr" class="s">Welcome to Sadam's Study Materials!</p><div class="chip">🕌 📖 ✨ 🎓 💻</div><div class="load"><i></i></div></div>`);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
