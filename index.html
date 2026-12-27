@@ -50,6 +50,9 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 #ask h3{margin:2px;color:#ffe08a}#ask .x{position:absolute;right:10px;top:8px;width:auto;padding:4px 10px;border-radius:30px}.ag{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ag button{margin:0;border-radius:30px;border:1px solid var(--g);font-weight:bold;padding:9px}
 .big2.n{background:radial-gradient(circle,#ffffff26 2px,transparent 3px) 0 0/22px 22px,linear-gradient(160deg,#1f6fd1,#0b1b4d)}.big2.s{background:radial-gradient(circle,#ffffff26 2px,transparent 3px) 0 0/22px 22px,linear-gradient(160deg,#8e3aa8,#2d0f4a)}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}.big2 .chips small{margin:0;padding:6px 10px;border-radius:30px}
+ #news{margin-top:14px;padding:12px;border:2px solid var(--g);border-radius:22px;background:var(--c);box-shadow:0 0 20px #d9a62e88}#news h3{margin:2px 0 8px;text-align:center}#news h3 span{display:inline-block;animation:ring 1.2s infinite}
+#news button{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:30px;border:1px solid var(--g);font-weight:bold}#news em{font-style:normal;background:#c62828;color:#fff;border-radius:20px;padding:3px 10px;white-space:nowrap}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}15%{transform:rotate(20deg)}35%{transform:rotate(-20deg)}}
 </style></head><body>
 <div id="splash" hidden></div>
 <header><button id="back">⬅</button><img src="icon-192.png" alt=""><h1>Sadam's Study Materials</h1><button id="set">⚙️</button></header><main id="m"></main>
@@ -57,7 +60,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=18,$=s=>document.querySelector(s),m=$('#m');
+const VER=19,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -75,7 +78,14 @@ $('#set').onclick=()=>go(settings);
 function page(h){const a=$('#ask');if(a)a.hidden=true;m.innerHTML=h;scrollTo(0,0)}
 function btn(label,fn,cls=''){const b=document.createElement('button');b.innerHTML=label;b.className=cls;b.onclick=fn;m.append(b);return b}
 function splash(cls,html,then){const s=$('#splash');s.className=cls;s.innerHTML=html;s.hidden=false;setTimeout(()=>{s.hidden=true;then&&then()},3500)}
-function home(){page(`<div class="top"><div class="star">📚</div><h2>Sadam's Study Materials</h2><p>✨ Learn • Grow • Succeed ✨</p></div><div class="dash"></div><div class="foot"></div>`);
+let checked=0;const isMat=p=>p.startsWith('materials/')&&!/\/(readme|quiz)\.txt$/i.test(p);
+function catOf(p){const x=p.split('/').slice(1,-1),top=x[0]||'',h=['Quran','Kitabs'].find(k=>k.toLowerCase()==top.toLowerCase());if(h)return h+'/'+((x[1]||'').toLowerCase()=='amharic'?'amharic':'arabic');return Object.keys(C).find(k=>k.toLowerCase()==top.toLowerCase())}
+async function news(){if(Date.now()-checked>600000){try{const r=await fetch(API,{cache:'no-cache'});if(r.ok){checked=Date.now();put('tree',(await r.json()).tree.filter(x=>x.type=='blob'&&x.path.startsWith('materials/')).map(x=>x.path))}}catch(e){}}
+const all=get('tree',[]).filter(isMat),seen=get('seen',null);if(!seen){if(all.length)put('seen',all);return}
+const d=$('.dash');if(!d||$('#news'))return;const count={};all.filter(p=>!seen.includes(p)).forEach(p=>{const c=catOf(p);if(c)count[c]=(count[c]||0)+1});
+const keys=Object.keys(count);if(!keys.length)return;const box=document.createElement('div');box.id='news';box.innerHTML='<h3><span>🔔</span> አዲስ ትምህርት ተጨምሯል!</h3>';
+for(const k of keys){const b=document.createElement('button');b.innerHTML=`<span dir="auto">${SUB[k]?SUB[k][0]+' '+SUB[k][1]:C[k]+' '+k}</span><em>${count[k]} አዲስ</em>`;b.onclick=()=>go(()=>cat(k));box.append(b)}d.before(box)}
+function home(){setTimeout(news);page(`<div class="top"><div class="star">📚</div><h2>Sadam's Study Materials</h2><p>✨ Learn • Grow • Succeed ✨</p></div><div class="dash"></div><div class="foot"></div>`);
 const put2=(box,label,fn,cls)=>$(box).append(btn(label,fn,cls));
 put2('.dash',`<i>🕌</i><span>${T[0]}<small>📖 Quran • 📚 Kitabs</small></span>`,()=>splash('isl','<div class="in arch"><div class="big">🌙</div><div class="big">🕌</div><p dir="rtl" class="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><div class="line">❖ ❖ ❖</div><p>በአላህ ስም እጅግ በጣም ሩኅሩህ በጣም አዛኝ በኾነው</p><div class="load"><i></i></div></div>',()=>go(()=>menu(T[0],G.i))),'tile is');
 put2('.dash',`<i>🎓</i><span>${T[1]}<small>🔬 ${T[7]} • 🌍 ${T[8]}</small></span>`,()=>splash('acd','<div class="in" dir="ltr"><div class="ring cap">🎓</div><p class="s">Welcome to</p><h2>Sadam&#39;s Study Materials!</h2><div class="chip">📚 🔬 💻 🌍 📈</div><p class="s">Learn • Grow • Succeed</p><div class="load"><i></i></div></div>',()=>go(academic)),'tile ac');
@@ -99,6 +109,7 @@ let list=get('tree',[]);try{const r=await fetch(API,{cache:'no-cache'});if(r.ok)
 const store=await caches.open('files');if(stack.at(-1)!==here)return;
 const dirs=['materials/'+n.toLowerCase()];if(n.endsWith('/arabic'))dirs.push('materials/'+n.split('/')[0].toLowerCase());
 const mine=list.filter(p=>dirs.includes(p.slice(0,p.lastIndexOf('/')).toLowerCase())&&!p.endsWith('/readme.txt')&&!p.endsWith('/quiz.txt'));
+if(get('seen',null))put('seen',[...new Set([...get('seen',[]),...mine])]);
 if(!mine.length)m.insertAdjacentHTML('beforeend','<div class="card">No materials yet. Connect to the internet and open this page again.</div>');
 const grid=document.createElement('div');grid.className='pgrid';m.append(grid);let chain=Promise.resolve();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);chain=chain.then(()=>e.target.isConnected&&thumb(e.target,store))}}),{rootMargin:'300px'});
