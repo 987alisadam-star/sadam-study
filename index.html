@@ -68,7 +68,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.";
-const VER=22,$=s=>document.querySelector(s),m=$('#m');
+const VER=23,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -88,13 +88,14 @@ function btn(label,fn,cls=''){const b=document.createElement('button');b.innerHT
 function splash(cls,html,then){const s=$('#splash');s.className=cls;s.innerHTML=html;s.hidden=false;setTimeout(()=>{s.hidden=true;then&&then()},3500)}
 let checked=0;const isMat=p=>p.startsWith('materials/')&&!/\/(readme|quiz)\.txt$/i.test(p);
 function catOf(p){const x=p.split('/').slice(1,-1),top=x[0]||'',h=['Quran','Kitabs'].find(k=>k.toLowerCase()==top.toLowerCase());if(h)return h+'/'+((x[1]||'').toLowerCase()=='amharic'?'amharic':'arabic');return Object.keys(C).find(k=>k.toLowerCase()==top.toLowerCase())}
-async function news(){if(Date.now()-checked>600000){try{const r=await fetch(API,{cache:'no-cache'});if(r.ok){checked=Date.now();put('tree',(await r.json()).tree.filter(x=>x.type=='blob'&&x.path.startsWith('materials/')).map(x=>x.path))}}catch(e){}}
+async function news(){await loadList();
 const all=get('tree',[]).filter(isMat),seen=get('seen',null);if(!seen){if(all.length)put('seen',all);return}
 const d=$('.dash');if(!d||$('#news'))return;const count={};all.filter(p=>!seen.includes(p)).forEach(p=>{const c=catOf(p);if(c)count[c]=(count[c]||0)+1});
 const keys=Object.keys(count);if(!keys.length)return;const box=document.createElement('div');box.id='news';box.innerHTML='<h3><span>🔔</span> አዲስ ትምህርት ተጨምሯል!</h3>';
 for(const k of keys){const b=document.createElement('button');b.innerHTML=`<span dir="auto">${SUB[k]?SUB[k][0]+' '+SUB[k][1]:C[k]+' '+k}</span><em>${count[k]} አዲስ</em>`;b.onclick=()=>go(()=>cat(k));box.append(b)}d.before(box)}
 function home(){setTimeout(news);page(`<div class="top"><div class="star">📚</div><h2>Sadam's Study Materials</h2><p>✨ Learn • Grow • Succeed ✨</p></div><div class="dash"></div><div class="foot"></div>`);
 const put2=(box,label,fn,cls)=>$(box).append(btn(label,fn,cls));
+if(!standalone())put2('.dash','📲 መተግበሪያውን ጫን • Install app',install,'p');
 put2('.dash',`<i>🕌</i><span>${T[0]}<small>📖 Quran • 📚 Kitabs</small></span>`,()=>splash('isl','<div class="in arch"><div class="big">🌙</div><div class="big">🕌</div><p dir="rtl" class="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><div class="line">❖ ❖ ❖</div><p>በአላህ ስም እጅግ በጣም ሩኅሩህ በጣም አዛኝ በኾነው</p><div class="load"><i></i></div></div>',()=>go(()=>menu(T[0],G.i))),'tile is');
 put2('.dash',`<i>🎓</i><span>${T[1]}<small>🔬 ${T[7]} • 🌍 ${T[8]}</small></span>`,()=>splash('acd','<div class="in" dir="ltr"><div class="ring cap">🎓</div><p class="s">Welcome to</p><h2>Sadam&#39;s Study Materials!</h2><div class="chip">📚 🔬 💻 🌍 📈</div><p class="s">Learn • Grow • Succeed</p><div class="load"><i></i></div></div>',()=>go(academic)),'tile ac');
 put2('.foot',`<i>📞</i>${T[3]}`,()=>go(contact),'mini');
@@ -125,8 +126,12 @@ const HUB={Quran:['📖 ✨ 🕋','القرآن الكريم','Holy Quran • �
 const SUB={'Quran/arabic':['📖','المحتوى القرآني بالعربية','Quran in Arabic Content'],'Quran/amharic':['🕋','ቁርዓናዊ ይዘቶች በአማርኛ','Quranic Content in Amharic'],'Kitabs/arabic':['📗','الكتب العربية','Arabic Kitabs'],'Kitabs/amharic':['📘','እስላማዊ የአማርኛ መጽሐፍት','Islamic Amharic Books']};
 function hub(h){const[top,title,sub]=HUB[h];page(`<div class="khead"><div>${top}</div><h2 dir="auto">${title}</h2><p>${sub}</p></div>`);
 for(const[k,[icon,a,en]]of Object.entries(SUB).filter(e=>e[0].startsWith(h+'/')))btn(`<i>${icon}</i><span dir="auto">${a}<small>${en}</small></span>`,()=>go(()=>cat(k)),'tile kt '+(k.endsWith('amharic')?'am':'arb'))}
+async function loadList(){const keep=a=>{const l=a.filter(Boolean).map(p=>p.replace(/^\//,'')).filter(p=>p.startsWith('materials/'));put('tree',l);return l};
+try{const r=await fetch('list.json?'+Date.now(),{cache:'no-store'});if(r.ok)return keep(await r.json())}catch(e){}
+try{const r=await fetch(API,{cache:'no-cache'});if(r.ok)return keep((await r.json()).tree.filter(x=>x.type=='blob').map(x=>x.path))}catch(e){}
+return get('tree',[])}
 async function cat(n){if(HUB[n])return hub(n);const sub=SUB[n];page(sub?`<div class="khead"><div>${sub[0]}</div><h2>${sub[1]}</h2><p>${sub[2]}</p></div>`:`<h2>${C[n]} ${n}</h2>`);const here=stack.at(-1);btn('📝 '+T[6],()=>go(()=>quiz(n)),'p');
-let list=get('tree',[]);try{const r=await fetch(API,{cache:'no-cache'});if(r.ok){list=(await r.json()).tree.filter(x=>x.type=='blob'&&x.path.startsWith('materials/')).map(x=>x.path);put('tree',list)}}catch(e){}
+const list=await loadList();
 const store=await caches.open('files');if(stack.at(-1)!==here)return;
 const dirs=['materials/'+n.toLowerCase()];if(n.endsWith('/arabic'))dirs.push('materials/'+n.split('/')[0].toLowerCase());
 const mine=list.filter(p=>dirs.includes(p.slice(0,p.lastIndexOf('/')).toLowerCase())&&!p.endsWith('/readme.txt')&&!p.endsWith('/quiz.txt'));
@@ -199,6 +204,9 @@ function loadPush(){if(!navigator.onLine||$('#os'))return;window.OneSignalDeferr
 OneSignalDeferred.push(async o=>{await o.init({appId:'52460896-2c12-4b9f-b038-b13d8a2d75cc',serviceWorkerPath:'sadam-study/push/onesignal/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/sadam-study/push/onesignal/'}});OS=o;if(!o.Notifications.permission)setTimeout(()=>o.Slidedown.promptPush(),6000)});
 const x=document.createElement('script');x.id='os';x.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';x.defer=true;x.onerror=()=>x.remove();document.head.append(x)}
 addEventListener('online',loadPush);loadPush();
+let inst=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||document.referrer.startsWith('android-app://');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+async function install(){if(inst){inst.prompt();inst=null;return}alert('1) ሊንኩን Chrome ውስጥ ይክፈቱ (Telegram ውስጥ ከሆነ ⋮ → Open in Chrome)\n2) Chrome ⋮ → Add to Home screen / Install app\n\nOpen this link in Chrome, then ⋮ → Add to Home screen.')}
 apply();go(home);splash('op',`<div class="in"><div class="ring"><img src="icon-512.png" alt=""></div><h2>Sadam's Study Materials</h2><p dir="ltr">እንኳን ወደ Sadam's Study Materials በሰላም መጡ!</p><p dir="ltr" class="s">Welcome to Sadam's Study Materials!</p><div class="chip">🕌 📖 ✨ 🎓 💻</div><div class="load"><i></i></div></div>`);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist();
