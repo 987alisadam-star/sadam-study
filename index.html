@@ -68,7 +68,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!\nBaga nagaan gara Sadam's Study Materials dhuftan!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.\n\nMaqaan koo Sadam Ali jedhama. Ani barataa Computer Science ti; Application adda addaa hojjechuu nan barbaada. Misooma Application ykn Programming irratti gargaarsa yoo barbaaddan, daashboordii irraa Nu quunnamaa (Contact) ilaaluun teessoowwan achi jiraniin na dubbisaa.";
-const VER=32,$=s=>document.querySelector(s),m=$('#m');
+const VER=33,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -76,8 +76,8 @@ am:["ኢስላማዊ ትምህርቶች","አካዳሚክ ትምህርቶች","�
 ar:["المواد الإسلامية","المواد الأكاديمية","رفع المواد","اتصل بنا","الإعدادات","عن المطوّر","اختبار","العلوم الطبيعية","العلوم الاجتماعية"],
 om:["Barnoota Islaamaa","Barnoota Akkaadaamii","Meeshaalee fe'i","Nu quunnamaa","Qindaa'ina","Waa'ee hojjetaa","Gaaffii","Saayinsii Uumamaa","Saayinsii Hawaasaa"]};
 let S=get('set',{lang:'en',color:'#0b6b50',fs:16,dark:false}),T=L[S.lang],stack=[];
-const C={"Quran":"📖","Kitabs":"📚","Computer Science":"💻","Pharmacy":"💊","HO":"🩺","DVM":"🐄","Agroeconomics":"🌾","AB":"🚜","Midwifery":"🤱","Nursing":"💉","Economics":"📈","Marketing":"📣","Law":"⚖️","PADM":"🏛️","Banking":"🏦","Management":"🗂️"};
-const G={i:["Quran","Kitabs"],n:["Computer Science","Pharmacy","HO","DVM","Agroeconomics","AB","Midwifery","Nursing"],s:["Economics","Marketing","Law","PADM","Banking","Management"]};
+const C={"Quran":"📖","Kitabs":"📚","Computer Science":"💻","Pharmacy":"💊","HO":"🩺","DVM":"🐄","Agroeconomics":"🌾","AB":"🚜","Midwifery":"🤱","Nursing":"💉","NARM":"🌍","Soil and Water Management":"💧","Geology":"🪨","General Forestry":"🌲","Plant Science":"🌱","Animal Science":"🐑","Coffee Science":"☕","Horticulture":"🍅","Hotel and Tourism":"🏨","Economics":"📈","Marketing":"📣","Law":"⚖️","PADM":"🏛️","Banking":"🏦","Management":"🗂️"};
+const G={i:["Quran","Kitabs"],n:["Computer Science","Pharmacy","HO","DVM","Agroeconomics","AB","Midwifery","Nursing","NARM","Soil and Water Management","Geology","General Forestry","Plant Science","Animal Science","Coffee Science","Horticulture"],s:["Economics","Marketing","Law","PADM","Banking","Management","Hotel and Tourism"]};
 function apply(){T=L[S.lang];const r=document.documentElement;r.dir=S.lang=='ar'?'rtl':'ltr';r.lang=S.lang;
 r.style.setProperty('--a',S.color);r.style.setProperty('--fs',S.fs+'px');r.style.setProperty('--bg',S.dark?'#101614':'#f3f7f5');r.style.setProperty('--c',S.dark?'#1d2925':'#fff');r.style.setProperty('--t',S.dark?'#eef5f2':'#14241f')}
 function go(f){if(stack.length)history.pushState(stack.length,'');stack.push(f);f()}
