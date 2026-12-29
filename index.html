@@ -92,7 +92,7 @@ button{cursor:pointer}.p{background:var(--a);color:#fff;font-weight:bold}header 
 <script>
 const WELCOME="እንኳን ወደ Sadam's Study Materials በሰላም መጡ!\nWelcome to Sadam's Study Materials!\nBaga nagaan gara Sadam's Study Materials dhuftan!";
 const ABOUT="ስሜ ሳዳም አሊ ይባላል። የComputer Science ተማሪ ስሆን፣ እንደዚህ ያሉ የተለያዩ Applications መፍጠር እፈልጋለሁ። ስለዚህ፣ በማንኛውም የApplication ልማት ወይም ፕሮግራሚንግ (Programming) ጉዳይ ላይ እገዛ ከፈለጉ፣ ከዳሽቦርዱ ላይ \"ያግኙን (Contact)\" የሚለውን በመመልከት እዛ በተቀመጡት አድራሻዎች ያናግሩን።\n\nMy name is Sadam Ali. I am a Computer Science student, and I am interested in creating different applications like this one. So, if you need help with anything about application development or programming, open \"Contact\" on the dashboard and reach us through the addresses listed there.\n\nMaqaan koo Sadam Ali jedhama. Ani barataa Computer Science ti; Application adda addaa hojjechuu nan barbaada. Misooma Application ykn Programming irratti gargaarsa yoo barbaaddan, daashboordii irraa Nu quunnamaa (Contact) ilaaluun teessoowwan achi jiraniin na dubbisaa.";
-const VER=41,$=s=>document.querySelector(s),m=$('#m');
+const VER=42,$=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},put=(k,v)=>localStorage[k]=JSON.stringify(v);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const L={en:["Islamic materials","Academic materials","Upload the materials","Contact","Settings","About developer","Quiz","Natural","Social"],
@@ -177,8 +177,8 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.uno
 for(const p of mine){const name=p.split('/').pop(),url=p.split('/').map(encodeURIComponent).join('/'),ext=name.split('.').pop().toLowerCase(),d=document.createElement('div');d.className='pc';
 d.innerHTML=`<div class="cv" data-u="${url}"><span>${{pdf:'📕',mp3:'🎧',m4a:'🎧',mp4:'🎬',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',txt:'📝'}[ext]||'📄'}</span></div><div class="nm" dir="auto">${esc(name.replace(/\.[^.]+$/,''))}</div><button class="p"></button>`;
 const k=d.querySelector('button'),cv=d.querySelector('.cv');cv.onclick=()=>k.click();
-const show=async()=>{const hit=await store.match(url);k.textContent=hit?'📖 Read':'⬇️ Download';
-k.onclick=hit?async()=>{const blob=await(await store.match(url)).blob();go(()=>view({name,blob}))}:async()=>{k.textContent='⏳ ...';k.onclick=null;try{const r=await fetch(url);if(!r.ok)throw 0;await store.put(url,r)}catch(e){alert('Download failed. Check the internet and try again.')}show()}};
+const show=async()=>{let hit=await store.match(url);if(hit&&!(await hit.blob()).size){await store.delete(url);hit=null}k.textContent=hit?'📖 Read':'⬇️ Download';
+k.onclick=hit?async()=>{const blob=await(await store.match(url)).blob();go(()=>view({name,blob}))}:async()=>{k.textContent='⏳ ...';k.onclick=null;try{const r=await fetch(url);if(!r.ok||!(await r.clone().blob()).size)throw 0;await store.put(url,r)}catch(e){alert('Download failed. Check the internet and try again.')}show()}};
 await show();if(stack.at(-1)!==here)return;grid.append(d);if(ext=='pdf')io.observe(cv)}}
 async function thumb(el,store){const url=el.dataset.u,key='thumb/'+url;try{const saved=await store.match(key);let src=saved&&await saved.text();
 if(!src){const full=await store.match(url);pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
