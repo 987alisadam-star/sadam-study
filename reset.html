@@ -1,0 +1,11 @@
+meta charset="utf-8"><p id="m">እባክዎ ይጠብቁ...</p><a href="./">መተግበሪያውን ክፈት</a>
+<script>
+(async()=>{
+for(const r of await navigator.serviceWorker.getRegistrations())
+ if(r.scope.endsWith('/sadam-study/'))await r.unregister();
+for(const k of await caches.keys())
+ if(/^v\d+$/.test(k))await caches.delete(k);
+await fetch('index.html',{cache:'reload'});
+document.getElementById('m').textContent='ተጠናቋል!';
+})();
+</script>
